@@ -82,6 +82,18 @@
       outline: none;
     }
     input:focus, select:focus { border-color: var(--primary); }
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { padding-right: 62px; }
+    .pwd-toggle {
+      position: absolute;
+      right: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .pwd-toggle:hover:not(:disabled) { background: rgba(148,163,184,0.14); color: var(--text); }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .row-grow { flex: 1; min-width: 200px; }
     button {
@@ -162,7 +174,10 @@
         </div>
         <div class="field">
           <label for="loginPass">密码</label>
-          <input id="loginPass" type="password" autocomplete="current-password" required />
+          <div class="pwd-wrap">
+            <input id="loginPass" type="password" autocomplete="current-password" required />
+            <button type="button" class="pwd-toggle" data-toggle-pwd="loginPass" aria-label="显示密码">显示</button>
+          </div>
         </div>
         <button id="loginBtn" type="submit" class="primary" style="width:100%;padding:10px">登录</button>
       </form>
@@ -212,15 +227,24 @@
       <form id="pwdForm" class="grid-2">
         <div class="field">
           <label for="curPwd">当前密码</label>
-          <input id="curPwd" type="password" autocomplete="current-password" required />
+          <div class="pwd-wrap">
+            <input id="curPwd" type="password" autocomplete="current-password" required />
+            <button type="button" class="pwd-toggle" data-toggle-pwd="curPwd" aria-label="显示当前密码">显示</button>
+          </div>
         </div>
         <div class="field">
           <label for="newPwd">新密码（至少 8 位）</label>
-          <input id="newPwd" type="password" autocomplete="new-password" minlength="8" required />
+          <div class="pwd-wrap">
+            <input id="newPwd" type="password" autocomplete="new-password" minlength="8" required />
+            <button type="button" class="pwd-toggle" data-toggle-pwd="newPwd" aria-label="显示新密码">显示</button>
+          </div>
         </div>
         <div class="field">
           <label for="newPwd2">确认新密码</label>
-          <input id="newPwd2" type="password" autocomplete="new-password" minlength="8" required />
+          <div class="pwd-wrap">
+            <input id="newPwd2" type="password" autocomplete="new-password" minlength="8" required />
+            <button type="button" class="pwd-toggle" data-toggle-pwd="newPwd2" aria-label="显示确认密码">显示</button>
+          </div>
         </div>
         <div class="field" style="display:flex;align-items:flex-end;gap:10px">
           <button type="submit" class="primary">保存新密码</button>
@@ -256,7 +280,10 @@
               <span>Client Secret</span>
               <span id="secretStateBadge" class="badge warn">未设置</span>
             </label>
-            <input id="giteeClientSecret" type="password" placeholder="已配置时留空表示保持不变" autocomplete="new-password" />
+            <div class="pwd-wrap">
+              <input id="giteeClientSecret" type="password" placeholder="已配置时留空表示保持不变" autocomplete="new-password" />
+              <button type="button" class="pwd-toggle" data-toggle-pwd="giteeClientSecret" aria-label="显示 Client Secret">显示</button>
+            </div>
           </div>
           <div class="field">
             <label for="giteeScope">授权范围（Scope）</label>
@@ -385,6 +412,7 @@
       }
 
       function showLogin(msg) {
+        resetPwdVisibility();
         $('appView').classList.add('hidden');
         $('loginView').classList.remove('hidden');
         if (msg) {
@@ -505,6 +533,8 @@
             password: $('loginPass').value,
           });
           $('whoami').textContent = '管理员：' + (r.username || 'admin');
+          $('loginPass').value = '';
+          resetPwdVisibility();
           $('loginView').classList.add('hidden');
           $('appView').classList.remove('hidden');
           await loadAll();
@@ -618,6 +648,27 @@
         $('newTokenValue').textContent = '';
         $('newTokenBox').classList.add('hidden');
       });
+
+      document.querySelectorAll('[data-toggle-pwd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = $(btn.getAttribute('data-toggle-pwd'));
+          if (!input) return;
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.textContent = show ? '隐藏' : '显示';
+          btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+          input.focus();
+        });
+      });
+
+      function resetPwdVisibility() {
+        document.querySelectorAll('[data-toggle-pwd]').forEach((btn) => {
+          const input = $(btn.getAttribute('data-toggle-pwd'));
+          if (input) input.type = 'password';
+          btn.textContent = '显示';
+          btn.setAttribute('aria-label', '显示密码');
+        });
+      }
 
       (async function init() {
         try {
