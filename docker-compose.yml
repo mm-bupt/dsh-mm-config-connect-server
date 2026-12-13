@@ -1,0 +1,14 @@
+services:
+  connect-server:
+    build: .
+    image: dsh-mm-config-connect-server:latest
+    container_name: dsh-mm-config-connect-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8080}:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true

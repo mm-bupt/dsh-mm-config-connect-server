@@ -1,0 +1,10 @@
+# Build outputs
+/connect-server
+/bin/
+
+# Local runtime data & secrets
+/data/
+.env
+*.pem
+*.key
+*.log
