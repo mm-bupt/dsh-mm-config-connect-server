@@ -13,6 +13,7 @@
   - 在线生成 / 查看 / 删除客户端访问 Token（仅存 SHA-256 哈希，明文创建时仅展示一次，删除立即失效）；
   - 在线修改管理员密码。
 - **安全日志与内存读后即焚**：访问日志仅记录路径，绝不记录 `code` / `state` / `access_token` / `refresh_token` / `Bearer` Token。
+- **分层请求限流**：`deploy/nginx.conf.example` 内置 Nginx 层单 IP 并发连接限制（30）与分级 `limit_req` 限流（登录接口 `5r/m`、管理后台 `10r/s`、常规接口 `15r/s`，超限返回 `429`），配合 Go 应用层登录防爆破（10 次失败 / 15 分钟）与客户端接口限流。
 
 ## 快速部署（Docker + Nginx 443）
 
